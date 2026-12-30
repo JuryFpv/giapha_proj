@@ -1,0 +1,102 @@
+@page "/ClanHistory/Edit"
+@model ClanHistoryEditModel
+@{
+    ViewData["Title"] = "Chỉnh sửa Phả ký & Tộc ước";
+    var phaKyEditor = new GiaPhaWeb.DTOs.RichTextEditorModel
+    {
+        Name = "PhaKy",
+        Label = "Phả ký",
+        Hint = "Lời giới thiệu, nguồn gốc và truyền thống dòng họ",
+        Placeholder = "Soạn nội dung Phả ký của dòng họ tại đây...",
+        Value = Model.PhaKy ?? string.Empty
+    };
+    var tocUocEditor = new GiaPhaWeb.DTOs.RichTextEditorModel
+    {
+        Name = "TocUoc",
+        Label = "Tộc ước",
+        Hint = "Các quy định, nề nếp và lời răn dạy của dòng họ",
+        Placeholder = "Soạn nội dung Tộc ước của dòng họ tại đây...",
+        Value = Model.TocUoc ?? string.Empty
+    };
+    var lichSuEditor = new GiaPhaWeb.DTOs.RichTextEditorModel
+    {
+        Name = "LichSu",
+        Label = "Lịch sử dòng họ",
+        Hint = "Quá trình hình thành và phát triển của dòng họ (không bắt buộc)",
+        Placeholder = "Soạn nội dung lịch sử dòng họ tại đây...",
+        Value = Model.LichSu ?? string.Empty
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/clan-history.css" asp-append-version="true" />
+}
+
+<div class="ch-page ch-edit-page">
+    <header class="ch-edit-head">
+        <div>
+            <p class="ch-edit-eyebrow">Quản trị nội dung dòng họ</p>
+            <h1 class="ch-edit-title">Chỉnh sửa Phả ký &amp; Tộc ước</h1>
+            <p class="ch-edit-sub">Nội dung sẽ được hiển thị trang trọng trên trang Phả ký dành cho con cháu cùng đọc.</p>
+        </div>
+        <a class="ch-btn ch-btn-ghost" asp-page="/ClanHistory">← Xem trang Phả ký</a>
+    </header>
+
+    <form method="post" class="ch-edit-form" id="clanEditForm" novalidate>
+        <div asp-validation-summary="ModelOnly" class="ch-validation"></div>
+
+        <section class="ch-edit-card" aria-labelledby="ch-info-title">
+            <h2 class="ch-edit-card-title" id="ch-info-title">Thông tin dòng họ</h2>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="ch-label" asp-for="ClanName">Tên dòng họ <span class="ch-req">*</span></label>
+                    <input class="form-control form-control-lg" asp-for="ClanName" maxlength="200" />
+                    <span asp-validation-for="ClanName" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="ch-label" asp-for="AncestorName">Thủy tổ</label>
+                    <input class="form-control form-control-lg" asp-for="AncestorName" maxlength="200"
+                           placeholder="VD: Nguyễn Văn Khởi (Tự Phúc Đức)" />
+                    <span asp-validation-for="AncestorName" class="text-danger"></span>
+                </div>
+                <div class="col-12">
+                    <label class="ch-label" asp-for="HomeAddress">Địa chỉ từ đường / quê quán</label>
+                    <input class="form-control form-control-lg" asp-for="HomeAddress" maxlength="300"
+                           placeholder="VD: Từ đường họ Nguyễn – Đồi Thông, Nam Định" />
+                    <span asp-validation-for="HomeAddress" class="text-danger"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="ch-edit-card" aria-labelledby="ch-phaky-title">
+            <h2 class="ch-edit-card-title" id="ch-phaky-title">Phả ký</h2>
+            <partial name="_RichTextEditor" model="phaKyEditor" />
+            <span asp-validation-for="PhaKy" class="text-danger"></span>
+        </section>
+
+        <section class="ch-edit-card" aria-labelledby="ch-tocuoc-title">
+            <h2 class="ch-edit-card-title" id="ch-tocuoc-title">Tộc ước</h2>
+            <partial name="_RichTextEditor" model="tocUocEditor" />
+            <span asp-validation-for="TocUoc" class="text-danger"></span>
+        </section>
+
+        <section class="ch-edit-card" aria-labelledby="ch-lichsu-title">
+            <h2 class="ch-edit-card-title" id="ch-lichsu-title">Lịch sử dòng họ</h2>
+            <partial name="_RichTextEditor" model="lichSuEditor" />
+            <span asp-validation-for="LichSu" class="text-danger"></span>
+        </section>
+
+        <div class="ch-edit-actions">
+            <button type="submit" class="ch-btn ch-btn-primary" id="clanSaveBtn">Lưu nội dung</button>
+            <a class="ch-btn ch-btn-ghost" asp-page="/ClanHistory">Hủy</a>
+            @if (Model.UpdatedAt.HasValue)
+            {
+                <span class="ch-edit-updated">Cập nhật lần cuối: @Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm")</span>
+            }
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/clan-history-editor.js" asp-append-version="true"></script>
+}

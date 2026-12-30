@@ -1,0 +1,196 @@
+@page
+@model DeathAnniversariesModel
+@{
+    ViewData["Title"] = "Lịch Giỗ Âm Lịch";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/death-anniversaries.css" asp-append-version="true" />
+}
+
+<div class="da-page">
+    <header class="da-header">
+        <div>
+            <h1 class="da-title">Lịch Giỗ Âm Lịch Dòng Họ</h1>
+            <p class="da-subtitle">
+                Hôm nay: <strong>@Model.TodaySolarText</strong>
+                · Âm lịch: <strong>@Model.TodayLunarText</strong> năm <strong>@Model.TodayCanChi</strong>
+            </p>
+        </div>
+        <div class="da-reminder-box @(Model.ReminderEnabled ? string.Empty : "is-off")">
+            <span class="da-reminder-label">Nhắc lịch tự động</span>
+            @if (Model.ReminderEnabled)
+            {
+                <span class="da-reminder-text">@Model.ReminderHour:00 sáng hằng ngày · trước @Model.ReminderDaysText</span>
+            }
+            else
+            {
+                <span class="da-reminder-text">Đang tắt</span>
+            }
+        </div>
+    </header>
+
+    @if (Model.IsAdmin)
+    {
+        <div class="da-admin-note">
+            <strong>Dành cho Admin:</strong> Kênh gửi nhắc lịch –
+            Email: <span class="da-channel @(Model.EmailEnabled ? "is-on" : "is-off")">@(Model.EmailEnabled ? "đang bật" : "chưa cấu hình")</span>
+            · Telegram: <span class="da-channel @(Model.TelegramEnabled ? "is-on" : "is-off")">@(Model.TelegramEnabled ? "đang bật" : "chưa cấu hình")</span>.
+            Cấu hình trong <code>appsettings.json</code> mục <code>Notifications</code>.
+        </div>
+    }
+
+    <section class="da-card" aria-labelledby="da-upcoming-title">
+        <div class="da-card-head">
+            <div>
+                <h2 id="da-upcoming-title" class="da-section-title">Sắp tới trong @Model.UpcomingWindowDays ngày</h2>
+                <p class="da-range">Từ @Model.Today.ToString("dd/MM/yyyy") đến @Model.Today.AddDays(Model.UpcomingWindowDays).ToString("dd/MM/yyyy")</p>
+            </div>
+            @if (Model.Upcoming.Count > 0)
+            {
+                <span class="da-count-pill">@Model.Upcoming.Count ngày giỗ</span>
+            }
+        </div>
+
+        @if (Model.Upcoming.Count > 0)
+        {
+            <ul class="da-upcoming-list">
+                @foreach (var item in Model.Upcoming)
+                {
+                    <li class="da-upcoming-item @(item.IsToday ? "is-today" : string.Empty)">
+                        <div class="da-countdown @(item.DaysRemaining <= 7 ? "is-near" : string.Empty)">
+                            @if (item.IsToday)
+                            {
+                                <span class="da-countdown-today">Hôm nay</span>
+                            }
+                            else
+                            {
+                                <span class="da-countdown-num">@item.DaysRemaining</span>
+                                <span class="da-countdown-unit">ngày nữa</span>
+                            }
+                        </div>
+                        <div class="da-upcoming-main">
+                            <div class="da-upcoming-name">
+                                @item.FullName
+                                <span class="da-gen">Đời thứ @item.Generation</span>
+                            </div>
+                            <div class="da-upcoming-meta">
+                                Giỗ Âm lịch: <strong>@item.LunarDateText</strong> năm @item.LunarYearName (@item.LunarYear)
+                                <span class="da-dot">·</span>
+                                Dương lịch: <strong>@item.WeekdayName, @item.SolarDate.ToString("dd/MM/yyyy")</strong>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(item.BurialPlace))
+                            {
+                                <div class="da-note">Nơi an nghỉ: @item.BurialPlace</div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.LeapMonthNote))
+                            {
+                                <div class="da-note da-note-warn">@item.LeapMonthNote</div>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <div class="da-empty">
+                <p class="da-empty-title">Không có ngày giỗ nào trong @Model.UpcomingWindowDays ngày tới.</p>
+                @if (Model.NextUpcoming != null)
+                {
+                    var next = Model.NextUpcoming;
+                    <p class="da-empty-next">
+                        Ngày giỗ gần nhất tiếp theo: <strong>@next.FullName</strong> (Đời thứ @next.Generation) –
+                        giỗ <strong>@next.LunarDateText</strong> Âm lịch (năm @next.LunarYearName), tức <strong>@next.WeekdayName, @next.SolarDate.ToString("dd/MM/yyyy")</strong>
+                        (còn @next.DaysRemaining ngày).
+                    </p>
+                }
+                else
+                {
+                    <p class="da-empty-next">Chưa có dữ liệu ngày giỗ Âm lịch của thành viên nào trong gia phả.</p>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="da-card" aria-labelledby="da-calendar-title">
+        <div class="da-card-head">
+            <div>
+                <h2 id="da-calendar-title" class="da-section-title">Lịch giỗ theo tháng – Năm @Model.Year</h2>
+                <p class="da-range">@Model.Calendar.TotalAnniversaries ngày giỗ Âm lịch được quy đổi ra Dương lịch trong năm @Model.Year</p>
+            </div>
+            <nav class="da-year-nav" aria-label="Chọn năm xem lịch giỗ">
+                <a class="da-year-btn" asp-page="/DeathAnniversaries" asp-route-year="@(Model.Year - 1)" aria-label="Xem lịch giỗ năm @(Model.Year - 1)">‹ Năm @(Model.Year - 1)</a>
+                @if (Model.Year != Model.CurrentYear)
+                {
+                    <a class="da-year-btn is-current" asp-page="/DeathAnniversaries">Năm nay</a>
+                }
+                <a class="da-year-btn" asp-page="/DeathAnniversaries" asp-route-year="@(Model.Year + 1)" aria-label="Xem lịch giỗ năm @(Model.Year + 1)">Năm @(Model.Year + 1) ›</a>
+            </nav>
+        </div>
+
+        <div class="da-month-grid">
+            @foreach (var month in Model.Calendar.Months)
+            {
+                <article class="da-month @(month.IsCurrentMonth ? "is-current-month" : string.Empty) @(month.Items.Count == 0 ? "is-empty" : string.Empty)">
+                    <header class="da-month-head">
+                        <div class="da-month-title">
+                            <span class="da-month-name">@month.MonthName</span>
+                            <span class="da-month-num">Tháng @month.LunarMonth Âm lịch</span>
+                        </div>
+                        @if (month.Items.Count > 0)
+                        {
+                            <span class="da-month-count">@month.Items.Count ngày giỗ</span>
+                        }
+                    </header>
+
+                    @if (month.Items.Count == 0)
+                    {
+                        <p class="da-month-empty">Không có ngày giỗ</p>
+                    }
+                    else
+                    {
+                        <ul class="da-month-list">
+                            @foreach (var item in month.Items)
+                            {
+                                <li class="da-month-item @(item.IsUpcoming ? "is-upcoming" : string.Empty) @(item.IsToday ? "is-today" : string.Empty)">
+                                    <div class="da-item-top">
+                                        <span class="da-lunar-badge">@item.LunarDateText</span>
+                                        <span class="da-item-name">@item.FullName</span>
+                                        <span class="da-gen">Đời @item.Generation</span>
+                                    </div>
+                                    <div class="da-item-meta">
+                                        <span class="da-solar-date">@item.WeekdayName, @item.SolarDate.ToString("dd/MM/yyyy")</span>
+                                        <span class="da-lunar-year">năm @item.LunarYearName (@item.LunarYear)</span>
+                                        @if (item.IsToday)
+                                        {
+                                            <span class="da-soon-tag is-today">Hôm nay</span>
+                                        }
+                                        else if (item.IsUpcoming)
+                                        {
+                                            <span class="da-soon-tag">@item.CountdownText</span>
+                                        }
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(item.BurialPlace))
+                                    {
+                                        <div class="da-note">@item.BurialPlace</div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.LeapMonthNote))
+                                    {
+                                        <div class="da-note da-note-warn">@item.LeapMonthNote</div>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                </article>
+            }
+        </div>
+
+        <p class="da-footnote">
+            <strong>Ghi chú:</strong> Ngày giỗ được tính theo Âm lịch và quy đổi ra Dương lịch bằng
+            <code>ChineseLunisolarCalendar</code> (xử lý năm nhuận, tháng nhuận và tháng thiếu 29 ngày).
+            Năm không có tháng nhuận, ngày giỗ của tháng nhuận được tính vào tháng thường tương ứng.
+        </p>
+    </section>
+</div>

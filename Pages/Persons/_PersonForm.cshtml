@@ -1,0 +1,44 @@
+@model GiaPhaWeb.Pages.Persons.PersonFormModel
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+<fieldset><legend>Thông tin cá nhân</legend><div class="row g-3">
+    <div class="col-md-6"><label asp-for="Input.FullName" class="form-label"></label><input asp-for="Input.FullName" class="form-control" required /><span asp-validation-for="Input.FullName" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="Input.OtherName" class="form-label"></label><input asp-for="Input.OtherName" class="form-control" /><span asp-validation-for="Input.OtherName" class="text-danger"></span></div>
+    <div class="col-md-4"><label asp-for="Input.Gender" class="form-label"></label><select asp-for="Input.Gender" class="form-select"><option>Nam</option><option>Nữ</option></select></div>
+    <div class="col-md-4"><label asp-for="Input.Generation" class="form-label"></label><input asp-for="Input.Generation" class="form-control" /><span asp-validation-for="Input.Generation" class="text-danger"></span></div>
+    <div class="col-md-4"><label asp-for="Input.BirthDate" class="form-label"></label><input asp-for="Input.BirthDate" class="form-control" /><span asp-validation-for="Input.BirthDate" class="text-danger"></span></div>
+    <div class="col-12"><div class="form-check"><input asp-for="Input.IsAlive" class="form-check-input" /><label asp-for="Input.IsAlive" class="form-check-label"></label></div></div>
+    <div class="col-md-4"><label asp-for="Input.DeathDateSolar" class="form-label"></label><input asp-for="Input.DeathDateSolar" class="form-control" /><span asp-validation-for="Input.DeathDateSolar" class="text-danger"></span></div>
+    <div class="col-md-3"><label asp-for="Input.DeathDateLunarDay" class="form-label"></label><input asp-for="Input.DeathDateLunarDay" class="form-control" /><span asp-validation-for="Input.DeathDateLunarDay" class="text-danger"></span></div>
+    <div class="col-md-3"><label asp-for="Input.DeathDateLunarMonth" class="form-label"></label><input asp-for="Input.DeathDateLunarMonth" class="form-control" /><span asp-validation-for="Input.DeathDateLunarMonth" class="text-danger"></span></div>
+    <div class="col-md-2 align-self-end"><div class="form-check"><input asp-for="Input.IsLeapMonth" class="form-check-input" /><label asp-for="Input.IsLeapMonth" class="form-check-label"></label></div></div>
+    <div class="col-12"><p class="form-text mb-0">Chỉ nhập ngày mất, ngày giỗ và nơi an nghỉ cho người đã mất. Ngày giỗ là ngày Âm lịch; đánh dấu tháng nhuận nếu có.</p></div>
+    <div class="col-md-4"><label asp-for="Input.Phone" class="form-label"></label><input asp-for="Input.Phone" class="form-control" /><span asp-validation-for="Input.Phone" class="text-danger"></span></div>
+    <div class="col-md-8"><label asp-for="Input.Address" class="form-label"></label><input asp-for="Input.Address" class="form-control" /><span asp-validation-for="Input.Address" class="text-danger"></span></div>
+    <div class="col-12"><label asp-for="Input.BurialPlace" class="form-label"></label><input asp-for="Input.BurialPlace" class="form-control" /><span asp-validation-for="Input.BurialPlace" class="text-danger"></span></div>
+    <div class="col-12"><label asp-for="Input.Biography" class="form-label"></label><textarea asp-for="Input.Biography" class="form-control" rows="6"></textarea><span asp-validation-for="Input.Biography" class="text-danger"></span><p class="form-text">Tiểu sử hiển thị công khai. Không nhập thông tin liên hệ hoặc ghi chú riêng tư vào đây.</p></div>
+    <div class="col-12"><label asp-for="Input.PrivateNotes" class="form-label"></label><textarea asp-for="Input.PrivateNotes" class="form-control" rows="3"></textarea><span asp-validation-for="Input.PrivateNotes" class="text-danger"></span></div>
+</div></fieldset>
+<fieldset class="mt-4"><legend>Địa bàn định cư</legend>
+    <p class="text-muted">Nhập tên địa bàn hiện tại và tên cũ nếu có. Không tự lấy vị trí từ ô địa chỉ. Chỉ nhập tọa độ tâm huyện / xã / phường; không nhập GPS hoặc số nhà. Bỏ trống tọa độ nếu chưa xác minh.</p>
+    <div class="row g-3">
+        <div class="col-md-6"><label asp-for="Input.SettlementProvince" class="form-label"></label><input asp-for="Input.SettlementProvince" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="Input.SettlementRegion" class="form-label"></label><select asp-for="Input.SettlementRegion" class="form-select"><option value="">Chưa xác định</option><option>Bắc</option><option>Trung</option><option>Nam</option><option>Nước ngoài</option></select></div>
+        <div class="col-md-6"><label asp-for="Input.SettlementDistrict" class="form-label"></label><input asp-for="Input.SettlementDistrict" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="Input.SettlementWard" class="form-label"></label><input asp-for="Input.SettlementWard" class="form-control" /></div>
+        <div class="col-12"><label asp-for="Input.SettlementFormerName" class="form-label"></label><input asp-for="Input.SettlementFormerName" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="Input.SettlementLatitude" class="form-label"></label><input asp-for="Input.SettlementLatitude" type="number" step="any" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="Input.SettlementLongitude" class="form-label"></label><input asp-for="Input.SettlementLongitude" type="number" step="any" class="form-control" /></div>
+        <div class="col-12"><div class="form-check"><input asp-for="Input.SettlementConfirmed" class="form-check-input" /><label asp-for="Input.SettlementConfirmed" class="form-check-label"></label></div></div>
+    </div>
+</fieldset>
+<fieldset class="mt-4"><legend>Quan hệ gia đình</legend>
+    <p class="text-muted">Để trống nếu chưa rõ. Khi sửa, để trống sẽ gỡ quan hệ đang hiển thị; không xóa người liên quan.</p>
+    @if (Model.Input.HasAdditionalRelations) { <div class="alert alert-warning">Thành viên có nhiều nhóm cha mẹ hoặc nhiều hôn nhân. Form chỉ sửa nhóm cha mẹ đầu tiên và hôn nhân có thứ tự nhỏ nhất; các quan hệ khác được giữ nguyên.</div> }
+    <div class="row g-3">
+        <div class="col-md-6"><label asp-for="Input.FatherId" class="form-label"></label><select asp-for="Input.FatherId" asp-items="Model.FatherOptions" class="form-select"><option value="">— Chưa chọn cha —</option></select><span asp-validation-for="Input.FatherId" class="text-danger"></span></div>
+        <div class="col-md-6"><label asp-for="Input.MotherId" class="form-label"></label><select asp-for="Input.MotherId" asp-items="Model.MotherOptions" class="form-select"><option value="">— Chưa chọn mẹ —</option></select><span asp-validation-for="Input.MotherId" class="text-danger"></span></div>
+        <div class="col-md-6"><label asp-for="Input.RelationType" class="form-label"></label><input asp-for="Input.RelationType" class="form-control" list="relation-types" /><datalist id="relation-types"><option value="Con ruột"></option><option value="Con nuôi"></option><option value="Con riêng"></option></datalist><span asp-validation-for="Input.RelationType" class="text-danger"></span></div>
+        <div class="col-md-6"><label asp-for="Input.BirthOrder" class="form-label"></label><input asp-for="Input.BirthOrder" class="form-control" /><span asp-validation-for="Input.BirthOrder" class="text-danger"></span></div>
+        <div class="col-12"><label asp-for="Input.SpouseId" class="form-label"></label><select asp-for="Input.SpouseId" asp-items="Model.SpouseOptions" class="form-select"><option value="">— Chưa chọn vợ / chồng —</option></select><span asp-validation-for="Input.SpouseId" class="text-danger"></span></div>
+    </div>
+</fieldset>

@@ -1,0 +1,45 @@
+@page "{id:int}"
+@model GiaPhaWeb.Pages.Persons.DetailsModel
+@using GiaPhaWeb.Helpers
+@{ var p = Model.Profile.Person; ViewData["Title"] = p.FullName; }
+@section Styles { <link rel="stylesheet" href="~/css/persons.css" asp-append-version="true" /> }
+<article class="persons-page">
+    <button type="button" class="person-photo person-avatar-button mb-3" data-image-src="@GiaPhaWeb.Helpers.PersonAvatar.Url(p.AvatarUrl)" data-image-name="@p.FullName" aria-label="Xem ảnh đại diện của @p.FullName"><img data-person-avatar src="@GiaPhaWeb.Helpers.PersonAvatar.Url(p.AvatarUrl)" class="person-avatar-preview" alt="Ảnh đại diện của @p.FullName" /></button>
+    <header class="persons-heading"><p class="text-muted mb-1">Hồ sơ thành viên · Đời @p.Generation</p><h1>@p.FullName</h1><p>@p.OtherName</p><span class="badge text-bg-secondary">@(p.IsAlive ? "Còn sống" : "Đã mất")</span></header>
+    @if (!string.IsNullOrEmpty(Model.StatusMessage)) { <div class="alert alert-success" role="status">@Model.StatusMessage</div> }
+    <nav class="d-flex gap-3 mb-4" aria-label="Thao tác hồ sơ"><a asp-page="Index">Danh sách thành viên</a>@if (Model.IsAdmin) { <a asp-page="Edit" asp-route-id="@p.Id">Chỉnh sửa</a><a asp-page="Delete" asp-route-id="@p.Id" class="text-danger">Xóa thành viên</a> }</nav>
+    <section class="persons-panel"><h2>Thông tin cá nhân</h2><dl class="row mb-0">
+        <dt class="col-sm-3">Giới tính</dt><dd class="col-sm-9">@p.Gender</dd>
+        <dt class="col-sm-3">Ngày / năm sinh</dt><dd class="col-sm-9">@(p.BirthDate?.ToString("dd/MM/yyyy") ?? p.BirthYear?.ToString() ?? "Chưa rõ")</dd>
+        @if (!p.IsAlive)
+        {
+            <dt class="col-sm-3">Ngày mất (Dương lịch)</dt><dd class="col-sm-9">@(p.DeathDateSolar?.ToString("dd/MM/yyyy") ?? "Chưa rõ")</dd>
+            <dt class="col-sm-3">Ngày giỗ (Âm lịch)</dt><dd class="col-sm-9">@(p.DeathDateLunarDay.HasValue && p.DeathDateLunarMonth.HasValue ? LunarCalendarHelper.GetLunarDateText(p.DeathDateLunarDay.Value, p.DeathDateLunarMonth.Value, p.IsLeapMonth) : "Chưa rõ")</dd>
+            <dt class="col-sm-3">Nơi an nghỉ</dt><dd class="col-sm-9">@(p.BurialPlace ?? "Chưa cập nhật")</dd>
+        }
+        @if (!p.SensitiveInfoHidden)
+        {
+            <dt class="col-sm-3">Điện thoại</dt><dd class="col-sm-9">@(p.Phone ?? "Chưa cập nhật")</dd>
+            <dt class="col-sm-3">Địa chỉ</dt><dd class="col-sm-9">@(p.Address ?? "Chưa cập nhật")</dd>
+        }
+    </dl>@if (p.SensitiveInfoHidden) { <p class="text-muted mt-3 mb-0">Ngày sinh chi tiết và thông tin liên hệ của người còn sống được bảo vệ. Chỉ Admin hoặc Member đã đăng nhập được xem.</p> }</section>
+    <section class="persons-panel"><h2>Tiểu sử</h2><p class="persons-prose">@(string.IsNullOrWhiteSpace(p.Biography) ? "Tiểu sử đang được bổ sung." : p.Biography)</p></section>
+    <section class="persons-panel"><h2>Cha mẹ</h2>
+        @if (Model.Profile.Parents.Count == 0) { <p>Chưa cập nhật quan hệ cha mẹ.</p> }
+        <ul>@foreach (var parent in Model.Profile.Parents) { <li>@parent.Relation: <a asp-page="Details" asp-route-id="@parent.Id">@parent.FullName</a></li> }</ul>
+        <h2>Vợ / Chồng</h2>
+        @if (p.Spouses.Count == 0) { <p>Chưa cập nhật quan hệ vợ / chồng.</p> }
+        <ul>@foreach (var spouse in p.Spouses) { <li><a asp-page="Details" asp-route-id="@spouse.Id">@spouse.FullName</a> — @(spouse.Gender == "Nam" ? "Chồng" : "Vợ"), hôn nhân thứ @spouse.MarriageOrder @if (!string.IsNullOrWhiteSpace(spouse.Note)) { <span>(@spouse.Note)</span> }</li> }</ul>
+        <h2>Con cái</h2>
+        @if (p.Children.Count == 0) { <p>Chưa ghi nhận con cái trong gia phả.</p> }
+        <ul>@foreach (var child in p.Children) { <li><a asp-page="Details" asp-route-id="@child.Id">@child.FullName</a> — @child.RelationType @if (child.BirthOrder.HasValue) { <span>· Con thứ @child.BirthOrder</span> }</li> }</ul>
+    </section>
+    @if (!string.IsNullOrWhiteSpace(p.PrivateNotes)) { <section class="persons-panel border-warning"><h2>Ghi chú riêng tư</h2><p class="persons-prose">@p.PrivateNotes</p><p class="text-muted small">Chỉ dành cho Admin.</p></section> }
+    <section class="persons-panel"><h2>Tư liệu của thành viên</h2><p><a asp-page="/MediaLibrary">Mở kho tư liệu dòng họ</a></p>
+        @if (Model.Profile.MediaFiles.Count == 0) { <p>Chưa có tư liệu phù hợp với quyền xem của bạn.</p> }
+        <div class="row g-3">@foreach (var media in Model.Profile.MediaFiles)
+        {
+            <div class="col-md-6"><div class="border rounded p-3 h-100"><h3 class="h5">@media.Title</h3><p class="text-muted">@media.MediaTypeLabel @media.YearTaken @(!media.IsPublic ? "· Nội bộ" : "")</p><p class="persons-prose">@media.Description</p><a href="@Url.Content(media.FileUrl)" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary">Mở tư liệu <span class="visually-hidden">@media.Title (tab mới)</span></a></div></div>
+        }</div>
+    </section>
+</article>

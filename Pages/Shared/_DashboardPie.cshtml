@@ -1,0 +1,39 @@
+@model GiaPhaWeb.DTOs.DashboardPieDto
+@using System.Globalization
+@{
+    var total = Model.Items.Sum(i => i.Count);
+    var colors = new[] { "#843e39", "#c6a66b", "#4c7b78", "#a08ab3", "#bd7950", "#73834b", "#537895", "#ab687f" };
+    var offset = 0d;
+    string N(double number) => number.ToString("0.####", CultureInfo.InvariantCulture);
+}
+<article class="dash-pie-panel">
+    <h3>@Model.Title</h3><p class="dash-pie-metric">@Model.Metric</p>
+    <div class="dash-pie-layout">
+        <ul class="dash-pie-legend" aria-label="Chú thích @Model.Title">
+        @for (var i = 0; i < Model.Items.Count; i++) {
+            var item = Model.Items[i];
+            var percent = total > 0 ? 100d * item.Count / total : 0;
+            <li><span class="dash-pie-key" style="background:@colors[i % colors.Length]" aria-hidden="true"></span><div><span>@item.Label</span><strong>@item.Count @Model.Unit <small>· @percent.ToString("0.#", CultureInfo.GetCultureInfo("vi-VN"))%</small></strong></div></li>
+        }
+        @if (total == 0) { <li>Chưa có dữ liệu để tính tỷ lệ.</li> }
+        </ul>
+        <svg class="dash-pie" viewBox="0 0 220 220" role="img" aria-label="@Model.Title — tổng @total @Model.Unit; số liệu chi tiết ở chú thích bên trái">
+            @if (total == 0) { <g><circle cx="110" cy="110" r="96" fill="#e8dfcf" /><text x="110" y="115" text-anchor="middle" fill="#70665b" font-size="15">Chưa có dữ liệu</text></g> }
+            @for (var i = 0; i < Model.Items.Count; i++) {
+                var item = Model.Items[i];
+                if (item.Count <= 0 || total == 0) continue;
+                var fraction = (double)item.Count / total;
+                var start = offset * 2 * Math.PI - Math.PI / 2;
+                offset += fraction;
+                var end = offset * 2 * Math.PI - Math.PI / 2;
+                var label = $"{item.Label}: {item.Count} {Model.Unit} ({(fraction * 100).ToString("0.#", CultureInfo.GetCultureInfo("vi-VN"))}%)";
+                if (item.Count == total) {
+                    <circle cx="110" cy="110" r="96" fill="@colors[i % colors.Length]" tabindex="0" aria-label="@label"><title>@label</title></circle>
+                } else {
+                    var path = $"M110 110 L{N(110 + 96 * Math.Cos(start))} {N(110 + 96 * Math.Sin(start))} A96 96 0 {(fraction > .5 ? 1 : 0)} 1 {N(110 + 96 * Math.Cos(end))} {N(110 + 96 * Math.Sin(end))} Z";
+                    <path d="@path" fill="@colors[i % colors.Length]" stroke="#fffdf8" stroke-width="2" tabindex="0" aria-label="@label"><title>@label</title></path>
+                }
+            }
+        </svg>
+    </div>
+</article>

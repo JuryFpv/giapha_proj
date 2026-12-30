@@ -1,0 +1,25 @@
+@page
+@model GiaPhaWeb.Pages.Admin.DashboardModel
+@{ ViewData["Title"] = "Cấu hình dashboard"; }
+@section Styles { <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" /> }
+<div class="dashboard">
+<p class="mt-3"><a asp-page="/Admin/GoogleMaps">Cấu hình Google Maps (API key / Map ID) →</a></p>
+<header class="dash-hero dash-admin-hero"><p class="dash-eyebrow">Dành cho quản trị viên</p><h1>Cấu hình dashboard</h1><p>Thêm, gỡ và sắp xếp các khối dùng chung cho trang chủ. Gỡ khối không xóa dữ liệu gia phả.</p><a asp-page="/Index">← Xem trang chủ</a></header>
+@if (Model.StatusMessage != null) { <div class="alert alert-success" role="status">@Model.StatusMessage</div> }
+<section class="dash-card"><h2>Các khối hiện có</h2>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Thứ tự</th><th>Tiêu đề</th><th>Loại</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+@foreach (var b in Model.Blocks) {
+<tr><td>@b.SortOrder</td><td>@b.Title</td><td>@(b.Kind switch { "Summary" => "Tổng quan", "Regions" => "Vùng miền", "Provinces" => "Tỉnh/thành", "Map" => "Bản đồ", "Anniversaries" => "Ngày giỗ", "Media" => "Tư liệu", _ => b.Kind })</td><td>@(b.Enabled ? "Đang hiển thị" : "Đã ẩn")</td><td><div class="d-flex gap-3 align-items-center"><a asp-route-edit="@b.Id">Sửa</a><form method="post" asp-page-handler="Delete" asp-route-id="@b.Id"><button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Gỡ khối @b.Title">Gỡ khối</button></form></div></td></tr>
+}
+</tbody></table></div>
+@if (Model.Blocks.Count == 0) { <p>Chưa có khối nào. Thêm khối bên dưới để hiển thị trên trang chủ.</p> }
+</section>
+<section class="dash-card"><h2>@(Model.Input.Id.HasValue ? "Chỉnh sửa khối" : "Thêm khối mới")</h2>
+<form method="post"><input asp-for="Input.Id" type="hidden" /><div asp-validation-summary="All" class="text-danger" role="alert"></div><div class="row g-3">
+<div class="col-md-8"><label asp-for="Input.Title" class="form-label"></label><input asp-for="Input.Title" class="form-control" /></div>
+<div class="col-md-4"><label asp-for="Input.SortOrder" class="form-label"></label><input asp-for="Input.SortOrder" class="form-control" /></div>
+<div class="col-md-6"><label asp-for="Input.Kind" class="form-label">Nội dung</label><select asp-for="Input.Kind" class="form-select"><option value="Summary">Thống kê tổng quan</option><option value="Regions">Phân bố vùng miền</option><option value="Provinces">Phân bố tỉnh/thành</option><option value="Map">Bản đồ định cư</option><option value="Anniversaries">Ngày giỗ sắp tới</option><option value="Media">Tư liệu mới</option></select></div>
+<div class="col-md-6"><label asp-for="Input.ChartType" class="form-label">Kiểu biểu đồ (khối phân bố)</label><select asp-for="Input.ChartType" class="form-select"><option value="Bar">Thanh ngang</option><option value="Table">Bảng số liệu</option></select></div>
+<div class="col-12"><div class="form-check"><input asp-for="Input.Enabled" class="form-check-input" /><label asp-for="Input.Enabled" class="form-check-label"></label></div></div>
+</div><div class="d-flex gap-3 mt-4"><button class="btn btn-primary" type="submit">Lưu cấu hình</button><a asp-page="Dashboard" class="btn btn-outline-secondary">Thêm khối khác</a></div></form>
+</section></div>

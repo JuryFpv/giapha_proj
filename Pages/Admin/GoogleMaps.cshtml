@@ -1,0 +1,19 @@
+@page
+@model GiaPhaWeb.Pages.Admin.GoogleMapsModel
+@{ ViewData["Title"] = "Cấu hình Google Maps"; }
+<div class="py-4" style="max-width:780px;margin:auto">
+    <h1>Cấu hình Google Maps</h1>
+    <p class="text-muted">Chỉ Admin được chỉnh sửa. Thay đổi có hiệu lực khi tải lại trang chủ, không cần khởi động lại ứng dụng.</p>
+    @if (Model.StatusMessage != null) { <div class="alert alert-success" role="status">@Model.StatusMessage</div> }
+    <p>Trạng thái: <strong>@(Model.IsConfigured ? "Đã có API key và Map ID" : "Chưa bật bản đồ")</strong>. Trạng thái này không xác nhận key đã được Google chấp nhận.</p>
+    <form method="post" class="border rounded p-4 bg-light">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div class="mb-3"><label asp-for="ApiKey" class="form-label">Google Maps API key mới</label>
+            <input type="password" id="ApiKey" name="ApiKey" value="" maxlength="256" class="form-control" autocomplete="new-password" spellcheck="false" aria-describedby="key-help" />
+            <div id="key-help" class="form-text">@(Model.HasKey ? "Đã có key. Để trống để giữ nguyên; nhập key mới để thay thế." : "Chưa có key. Nhập key dành cho Maps JavaScript API.") Key hiện tại không được gửi lại trong form.</div></div>
+        <div class="mb-3"><label asp-for="MapId" class="form-label">Google Maps Map ID</label><input asp-for="MapId" class="form-control" maxlength="256" autocomplete="off" spellcheck="false" /><div class="form-text">Map ID loại JavaScript, không phải Project ID hay URL bản đồ.</div></div>
+        <div class="form-check mb-3"><input asp-for="Disable" class="form-check-input" /><label asp-for="Disable" class="form-check-label">Tắt Google Maps và xóa key/Map ID đã lưu qua trang này</label></div>
+        <div class="d-flex flex-wrap gap-3"><button type="submit" class="btn btn-primary">Lưu cấu hình</button><a asp-page="/Index" class="btn btn-outline-secondary">Về trang chủ</a></div>
+    </form>
+    <div class="alert alert-warning mt-4"><strong>Lưu ý bảo mật và chi phí</strong><ul class="mb-0 mt-2"><li>Bật Maps JavaScript API và billing trong Google Cloud. Thiết lập quota và theo dõi chi phí.</li><li>Giới hạn key theo HTTP referrers đúng tên miền/port và API được phép.</li><li>Key trình duyệt có thể được người xem bản đồ nhìn thấy; lưu mã hóa trên máy chủ không thay thế giới hạn key tại Google.</li><li>Cấu hình trang này ưu tiên hơn appsettings/biến môi trường. Khi tắt, cấu hình trống vẫn ghi đè các giá trị đó.</li></ul></div>
+</div>

@@ -1,0 +1,54 @@
+@model GiaPhaWeb.DTOs.RichTextEditorModel
+@{
+    string editorId = "editor_" + Model.Name;
+    string sourceId = "source_" + Model.Name;
+}
+
+<div class="ch-field">
+    <div class="ch-field-head">
+        <span class="ch-label">@Model.Label</span>
+        @if (!string.IsNullOrWhiteSpace(Model.Hint))
+        {
+            <span class="ch-hint">@Model.Hint</span>
+        }
+    </div>
+
+    <div class="ch-editor" data-rte>
+        <div class="ch-toolbar" role="toolbar" aria-label="Thanh công cụ định dạng cho @Model.Label">
+            <button type="button" class="ch-tool" data-command="bold" title="In đậm (Ctrl+B)"><strong>B</strong></button>
+            <button type="button" class="ch-tool" data-command="italic" title="In nghiêng (Ctrl+I)"><em>I</em></button>
+            <button type="button" class="ch-tool" data-command="underline" title="Gạch chân (Ctrl+U)"><u>U</u></button>
+            <button type="button" class="ch-tool" data-command="strikeThrough" title="Gạch ngang"><s>S</s></button>
+            <span class="ch-tool-sep" aria-hidden="true"></span>
+            <button type="button" class="ch-tool ch-tool-text" data-command="formatBlock" data-value="h2" title="Tiêu đề lớn">H2</button>
+            <button type="button" class="ch-tool ch-tool-text" data-command="formatBlock" data-value="h3" title="Tiêu đề nhỏ">H3</button>
+            <button type="button" class="ch-tool ch-tool-text" data-command="formatBlock" data-value="p" title="Đoạn văn thường">Đoạn</button>
+            <button type="button" class="ch-tool ch-tool-text" data-command="formatBlock" data-value="blockquote" title="Trích dẫn">Trích dẫn</button>
+            <span class="ch-tool-sep" aria-hidden="true"></span>
+            <button type="button" class="ch-tool ch-tool-text" data-command="insertUnorderedList" title="Danh sách gạch đầu dòng">• Danh sách</button>
+            <button type="button" class="ch-tool ch-tool-text" data-command="insertOrderedList" title="Danh sách đánh số">1. Danh sách</button>
+            <span class="ch-tool-sep" aria-hidden="true"></span>
+            <button type="button" class="ch-tool ch-tool-text" data-command="justifyLeft" title="Căn trái">Trái</button>
+            <button type="button" class="ch-tool ch-tool-text" data-command="justifyCenter" title="Căn giữa">Giữa</button>
+            <button type="button" class="ch-tool ch-tool-text" data-command="justifyRight" title="Căn phải">Phải</button>
+            <button type="button" class="ch-tool ch-tool-text" data-command="justifyFull" title="Căn đều hai bên">Đều</button>
+            <span class="ch-tool-sep" aria-hidden="true"></span>
+            <button type="button" class="ch-tool ch-tool-text" data-command="createLink" title="Chèn liên kết">Liên kết</button>
+            <button type="button" class="ch-tool ch-tool-text" data-command="unlink" title="Bỏ liên kết">Bỏ link</button>
+            <button type="button" class="ch-tool ch-tool-text" data-command="removeFormat" title="Xóa định dạng đang chọn">Xóa định dạng</button>
+            <span class="ch-tool-sep" aria-hidden="true"></span>
+            <button type="button" class="ch-tool ch-tool-text" data-command="undo" title="Hoàn tác">↶ Hoàn tác</button>
+            <button type="button" class="ch-tool ch-tool-text" data-command="redo" title="Làm lại">↷ Làm lại</button>
+        </div>
+
+        <div class="ch-editor-area ch-prose" id="@editorId" contenteditable="true" role="textbox"
+             aria-multiline="true" aria-label="@Model.Label"
+             data-editor-surface data-source-id="@sourceId"
+             data-placeholder="@Model.Placeholder">@Html.Raw(Model.Value)</div>
+    </div>
+
+    <textarea class="ch-editor-source" id="@sourceId" name="@Model.Name" hidden>@Model.Value</textarea>
+    <div class="ch-field-foot">
+        <span class="ch-hint">Có thể dán văn bản thường từ Word/website; định dạng sẽ được tự động làm sạch khi lưu.</span>
+    </div>
+</div>

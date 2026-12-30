@@ -1,0 +1,19 @@
+@page "{id:int}"
+@model GiaPhaWeb.Pages.Persons.DeleteModel
+@{ ViewData["Title"] = "Xác nhận xóa thành viên"; var p = Model.Profile.Person; }
+@section Styles { <link rel="stylesheet" href="~/css/persons.css" asp-append-version="true" /> }
+<div class="persons-page"><header class="persons-heading"><h1>Xác nhận xóa thành viên</h1></header>
+<section class="persons-panel"><h2>@p.FullName</h2><p>Đời @p.Generation · @(p.IsAlive ? "Còn sống" : "Đã mất")</p>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    @if (Model.HasChildren)
+    {
+        <div class="alert alert-warning" role="alert"><strong>Không thể xóa thành viên đang có con cái.</strong> Hãy kiểm tra và điều chỉnh quan hệ cha mẹ trong hồ sơ các con trước.</div>
+        <ul>@foreach (var child in p.Children) { <li><a asp-page="Details" asp-route-id="@child.Id">@child.FullName</a> · <a asp-page="Edit" asp-route-id="@child.Id">Sửa quan hệ</a></li> }</ul>
+    }
+    else
+    {
+        <div class="alert alert-danger">Thao tác này không thể hoàn tác. Quan hệ cha mẹ và hôn nhân của thành viên sẽ được gỡ. Tư liệu không bị xóa, mà được chuyển về kho tư liệu chung của dòng họ.</div>
+        <form method="post" class="mb-3"><button type="submit" class="btn btn-danger">Xác nhận xóa thành viên</button></form>
+    }
+    <a asp-page="Details" asp-route-id="@p.Id" class="btn btn-outline-secondary">Quay lại hồ sơ</a>
+</section></div>

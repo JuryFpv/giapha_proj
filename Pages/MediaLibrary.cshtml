@@ -1,0 +1,330 @@
+@page
+@model MediaLibraryModel
+@{
+    ViewData["Title"] = "Kho Tư Liệu Dòng Họ";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/media-library.css" asp-append-version="true" />
+}
+
+<div class="ml-page">
+    <header class="ml-header">
+        <div class="ml-header-text">
+            <h1 class="ml-title">Kho Tư Liệu &amp; Văn Hóa Dòng Họ</h1>
+            <p class="ml-subtitle">
+                Lưu giữ hình ảnh, ghi âm, video và tư liệu giấy tờ quý giá của dòng họ để con cháu đời sau cùng xem lại.
+            </p>
+        </div>
+        @if (Model.CanUpload)
+        {
+            <button type="button" class="btn ml-btn-primary ml-upload-toggle"
+                    data-bs-toggle="collapse" data-bs-target="#uploadPanel"
+                    aria-expanded="@(Model.UploadPanelOpen ? "true" : "false")" aria-controls="uploadPanel">
+                + Tải tư liệu lên
+            </button>
+        }
+    </header>
+
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="ml-alert ml-alert-success" role="status">@Model.SuccessMessage</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="ml-alert ml-alert-error" role="alert">@Model.ErrorMessage</div>
+    }
+
+    @if (!Model.CanViewNonPublic)
+    {
+        <div class="ml-visitor-note">
+            <strong>Khách xem:</strong> đang hiển thị tư liệu công khai của dòng họ.
+            Thành viên (Member) và Quản trị (Admin) đăng nhập để xem thêm tư liệu nội bộ.
+        </div>
+    }
+
+    @if (Model.CanUpload)
+    {
+        <div class="collapse @(Model.UploadPanelOpen ? "show" : string.Empty)" id="uploadPanel">
+            <section class="ml-upload-card" aria-labelledby="ml-upload-title">
+                <div class="ml-upload-head">
+                    <h2 id="ml-upload-title" class="ml-upload-title">Tải tư liệu mới lên kho</h2>
+                    <p class="ml-upload-sub">
+                        Ảnh sẽ được tự động thu nhỏ và nén nhẹ để trang tải nhanh; tệp được lưu theo thư mục năm/tháng.
+                    </p>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" asp-page-handler="Upload" id="uploadForm" class="ml-upload-form" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="ml-validation"></div>
+
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <label class="form-label ml-label" asp-for="Upload.File">
+                                Tệp tư liệu <span class="ml-req">*</span>
+                            </label>
+                            <input class="form-control form-control-lg" asp-for="Upload.File" type="file"
+                                   id="uploadFile" accept="@Model.AcceptedExtensions"
+                                   data-max-image="@Model.MaxImageSizeMb"
+                                   data-max-audio="@Model.MaxAudioSizeMb"
+                                   data-max-video="@Model.MaxVideoSizeMb"
+                                   data-max-document="@Model.MaxDocumentSizeMb" />
+                            <div class="form-text ml-help">
+                                Hình ảnh: JPG, PNG, WebP (tối đa @Model.MaxImageSizeMb MB) ·
+                                Ghi âm: MP3, WAV (tối đa @Model.MaxAudioSizeMb MB) ·
+                                Video: MP4 (tối đa @Model.MaxVideoSizeMb MB) ·
+                                Tài liệu: PDF (tối đa @Model.MaxDocumentSizeMb MB).
+                            </div>
+                            <div id="fileHint" class="ml-file-hint" aria-live="polite"></div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <label class="form-label ml-label" asp-for="Upload.Title">Tiêu đề tư liệu</label>
+                            <input class="form-control form-control-lg" asp-for="Upload.Title" maxlength="200"
+                                   placeholder="VD: Ảnh chụp cụ Thủy tổ năm 1950" />
+                            <div class="form-text ml-help">Để trống sẽ tự lấy theo tên tệp.</div>
+                            <span asp-validation-for="Upload.Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label ml-label" asp-for="Upload.PersonId">Gắn với thành viên</label>
+                            <select class="form-select form-select-lg" asp-for="Upload.PersonId" id="uploadPerson">
+                                <option value="">— Sự kiện / tư liệu chung của dòng họ —</option>
+                                @foreach (var person in Model.PersonOptions)
+                                {
+                                    <option value="@person.Id">@person.Label</option>
+                                }
+                            </select>
+                            <div class="form-text ml-help">Chọn thành viên nếu tư liệu là của riêng một người.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label ml-label" asp-for="Upload.EventName">Sự kiện / dịp (nếu có)</label>
+                            <input class="form-control form-control-lg" asp-for="Upload.EventName" maxlength="200"
+                                   placeholder="VD: Giỗ Tổ 2026, Lễ cưới, Tết đoàn viên" />
+                            <span asp-validation-for="Upload.EventName" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label ml-label" asp-for="Upload.YearTaken">Năm ghi / chụp</label>
+                            <input class="form-control form-control-lg" asp-for="Upload.YearTaken" type="number"
+                                   min="1000" max="2100" placeholder="VD: 1995" />
+                            <span asp-validation-for="Upload.YearTaken" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label ml-label" asp-for="Upload.Description">Mô tả ngắn</label>
+                            <input class="form-control form-control-lg" asp-for="Upload.Description" maxlength="1000"
+                                   placeholder="Thông tin thêm về bức ảnh, đoạn ghi âm, tài liệu..." />
+                            <span asp-validation-for="Upload.Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check ml-check">
+                                <input class="form-check-input" asp-for="Upload.IsPublic" type="checkbox" id="uploadIsPublic" />
+                                <label class="form-check-label" asp-for="Upload.IsPublic">
+                                    Công khai cho tất cả mọi người xem
+                                </label>
+                                <div class="form-text ml-help">
+                                    Bỏ chọn nếu tư liệu chỉ dành cho nội bộ (Admin và Thành viên đã đăng nhập).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ml-upload-actions">
+                        <button type="submit" class="btn ml-btn-primary" id="uploadSubmit">Tải lên kho tư liệu</button>
+                        <button type="button" class="btn ml-btn-ghost" data-bs-toggle="collapse" data-bs-target="#uploadPanel">
+                            Đóng
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    }
+
+    <section class="ml-toolbar" aria-label="Lọc và tìm kiếm tư liệu">
+        <nav class="ml-tabs" aria-label="Lọc theo loại tư liệu">
+            <a class="ml-tab @(Model.ActiveType == "all" ? "is-active" : string.Empty)"
+               asp-page="/MediaLibrary" asp-route-q="@Model.SearchQuery">
+                Tất cả <span class="ml-tab-count">@Model.CountAll</span>
+            </a>
+            <a class="ml-tab @(Model.ActiveType == "image" ? "is-active" : string.Empty)"
+               asp-page="/MediaLibrary" asp-route-type="image" asp-route-q="@Model.SearchQuery">
+                Hình ảnh <span class="ml-tab-count">@Model.CountImage</span>
+            </a>
+            <a class="ml-tab @(Model.ActiveType == "audio" ? "is-active" : string.Empty)"
+               asp-page="/MediaLibrary" asp-route-type="audio" asp-route-q="@Model.SearchQuery">
+                Ghi âm <span class="ml-tab-count">@Model.CountAudio</span>
+            </a>
+            <a class="ml-tab @(Model.ActiveType == "video" ? "is-active" : string.Empty)"
+               asp-page="/MediaLibrary" asp-route-type="video" asp-route-q="@Model.SearchQuery">
+                Video <span class="ml-tab-count">@Model.CountVideo</span>
+            </a>
+            <a class="ml-tab @(Model.ActiveType == "document" ? "is-active" : string.Empty)"
+               asp-page="/MediaLibrary" asp-route-type="document" asp-route-q="@Model.SearchQuery">
+                Tài liệu <span class="ml-tab-count">@Model.CountDocument</span>
+            </a>
+        </nav>
+
+        <form method="get" class="ml-search" role="search">
+            @if (Model.ActiveType != "all")
+            {
+                <input type="hidden" name="type" value="@Model.ActiveType" />
+            }
+            <label class="visually-hidden" for="mlSearchInput">Tìm kiếm tư liệu</label>
+            <input id="mlSearchInput" type="search" name="q" value="@Model.SearchQuery" class="form-control form-control-lg"
+                   placeholder="Tìm theo tiêu đề, tên người, sự kiện..." />
+            <button type="submit" class="btn ml-btn-ghost">Tìm</button>
+            @if (!string.IsNullOrWhiteSpace(Model.SearchQuery))
+            {
+                <a class="btn ml-btn-link" asp-page="/MediaLibrary"
+                   asp-route-type="@(Model.ActiveType == "all" ? null : Model.ActiveType)">Xóa lọc</a>
+            }
+        </form>
+    </section>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="ml-empty">
+            @if (Model.CountAll == 0)
+            {
+                <p class="ml-empty-title">Kho tư liệu của dòng họ hiện chưa có tư liệu nào.</p>
+                @if (Model.CanUpload)
+                {
+                    <p class="ml-empty-sub">Hãy bấm nút <strong>“+ Tải tư liệu lên”</strong> ở góc trên để bắt đầu lưu giữ ảnh, ghi âm, video và tài liệu cổ của dòng họ.</p>
+                }
+                else
+                {
+                    <p class="ml-empty-sub">Ban quản trị dòng họ sẽ sớm bổ sung tư liệu tại đây.</p>
+                }
+            }
+            else
+            {
+                <p class="ml-empty-title">Không tìm thấy tư liệu phù hợp với bộ lọc hiện tại.</p>
+                <p class="ml-empty-sub">Thử chọn loại khác hoặc <a asp-page="/MediaLibrary">xem toàn bộ kho tư liệu</a>.</p>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="ml-grid">
+            @foreach (var item in Model.Items)
+            {
+                <article class="ml-card @(item.IsImage ? "ml-card-image" : "ml-card-file")" data-media-type="@item.MediaType">
+                    <div class="ml-card-media">
+                        @if (item.IsImage)
+                        {
+                            <button type="button" class="ml-thumb-btn"
+                                    data-bs-toggle="modal" data-bs-target="#mediaPreviewModal"
+                                    data-preview-type="image" data-preview-url="@item.FileUrl" data-preview-title="@item.Title"
+                                    aria-label="Xem ảnh: @item.Title">
+                                <img src="@item.ThumbnailOrFileUrl" alt="@item.Title" loading="lazy" />
+                                <span class="ml-zoom-hint" aria-hidden="true">Xem ảnh</span>
+                            </button>
+                        }
+                        else if (item.IsVideo)
+                        {
+                            <button type="button" class="ml-video-placeholder"
+                                    data-bs-toggle="modal" data-bs-target="#mediaPreviewModal"
+                                    data-preview-type="video" data-preview-url="@item.FileUrl" data-preview-title="@item.Title"
+                                    aria-label="Xem video: @item.Title">
+                                <span class="ml-play-circle" aria-hidden="true"></span>
+                                <span class="ml-placeholder-label">Xem video</span>
+                            </button>
+                        }
+                        else if (item.IsAudio)
+                        {
+                            <div class="ml-audio-box">
+                                <span class="ml-file-icon ml-file-icon-audio" aria-hidden="true">♪</span>
+                                <audio controls preload="none" src="@item.FileUrl">
+                                    Trình duyệt của bạn không hỗ trợ phát tệp âm thanh.
+                                </audio>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="ml-doc-box">
+                                <span class="ml-file-icon ml-file-icon-pdf" aria-hidden="true">PDF</span>
+                                <a class="ml-doc-link" href="@item.FileUrl" target="_blank" rel="noopener noreferrer">
+                                    Mở tài liệu PDF
+                                </a>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="ml-card-body">
+                        <div class="ml-card-badges">
+                            <span class="ml-badge ml-badge-@item.MediaType.ToLowerInvariant()">@item.MediaTypeLabel</span>
+                            @if (!item.IsPublic)
+                            {
+                                <span class="ml-badge ml-badge-internal">Nội bộ</span>
+                            }
+                            @if (item.YearTaken.HasValue)
+                            {
+                                <span class="ml-badge ml-badge-year">Năm @item.YearTaken</span>
+                            }
+                        </div>
+
+                        <h3 class="ml-card-title">@item.Title</h3>
+
+                        <div class="ml-card-owner">
+                            @if (item.PersonId.HasValue)
+                            {
+                                <span>Thành viên: <strong>@item.PersonName</strong></span>
+                                @if (!string.IsNullOrWhiteSpace(item.EventName))
+                                {
+                                    <span class="ml-dot">·</span>
+                                    <span>Sự kiện: <strong>@item.EventName</strong></span>
+                                }
+                            }
+                            else
+                            {
+                                <span>Sự kiện: <strong>@(string.IsNullOrWhiteSpace(item.EventName) ? "Dòng họ" : item.EventName)</strong></span>
+                            }
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(item.Description))
+                        {
+                            <p class="ml-card-desc">@item.Description</p>
+                        }
+
+                        <div class="ml-card-foot">
+                            <span class="ml-card-meta">
+                                @item.UploadedAt.ToString("dd/MM/yyyy")
+                                @if (!string.IsNullOrWhiteSpace(item.FileSizeText))
+                                {
+                                    <span> · @item.FileSizeText</span>
+                                }
+                            </span>
+                            @if (Model.CanUpload)
+                            {
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@item.Id"
+                                      asp-route-type="@(Model.ActiveType == "all" ? null : Model.ActiveType)"
+                                      asp-route-q="@Model.SearchQuery" class="ml-delete-form"
+                                      onsubmit="return confirm('Xóa tư liệu này khỏi kho? Tệp tải lên cũng sẽ bị xóa và không thể khôi phục.');">
+                                    <button type="submit" class="btn ml-btn-danger-sm">Xóa</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="mediaPreviewModal" tabindex="-1" aria-labelledby="mediaPreviewTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content ml-modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="mediaPreviewTitle"></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body" id="mediaPreviewBody"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/media-library.js" asp-append-version="true"></script>
+}

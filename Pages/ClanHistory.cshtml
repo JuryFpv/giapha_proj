@@ -1,0 +1,141 @@
+@page
+@model ClanHistoryModel
+@{
+    ViewData["Title"] = "Phả Ký & Tộc Ước";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/clan-history.css" asp-append-version="true" />
+}
+
+<div class="ch-page">
+    @if (!string.IsNullOrEmpty(Model.SavedMessage))
+    {
+        <div class="ch-alert ch-alert-success" role="status">@Model.SavedMessage</div>
+    }
+
+    <header class="ch-hero">
+        <div class="ch-hero-frame">
+            <p class="ch-hero-eyebrow">Gia phả dòng họ</p>
+            <h1 class="ch-hero-title">@Model.Clan.ClanName</h1>
+            <div class="ch-hero-divider" aria-hidden="true"><span></span><span class="ch-hero-diamond">❖</span><span></span></div>
+            <p class="ch-hero-sub">Phả ký &amp; Tộc ước – di sản văn hóa tinh thần của tổ tiên</p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Clan.AncestorName) || !string.IsNullOrWhiteSpace(Model.Clan.HomeAddress))
+            {
+                <dl class="ch-hero-meta">
+                    @if (!string.IsNullOrWhiteSpace(Model.Clan.AncestorName))
+                    {
+                        <div class="ch-hero-meta-item">
+                            <dt>Thủy tổ</dt>
+                            <dd>@Model.Clan.AncestorName</dd>
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.Clan.HomeAddress))
+                    {
+                        <div class="ch-hero-meta-item">
+                            <dt>Từ đường / quê quán</dt>
+                            <dd>@Model.Clan.HomeAddress</dd>
+                        </div>
+                    }
+                </dl>
+            }
+
+            <div class="ch-hero-actions">
+                @if (Model.IsAdmin)
+                {
+                    <a class="ch-btn ch-btn-primary" asp-page="/ClanHistoryEdit">✎ Chỉnh sửa nội dung</a>
+                }
+            </div>
+
+            @if (Model.Clan.UpdatedAt.HasValue)
+            {
+                <p class="ch-updated">Cập nhật lần cuối: @Model.Clan.UpdatedAt.Value.ToString("dd/MM/yyyy 'lúc' HH:mm")</p>
+            }
+        </div>
+    </header>
+
+    @if (Model.Clan.HasAnyContent)
+    {
+        <nav class="ch-toc" aria-label="Mục lục Phả ký và Tộc ước">
+            <span class="ch-toc-label">Mục lục</span>
+            @if (!string.IsNullOrEmpty(Model.SafePhaKy))
+            {
+                <a class="ch-toc-link" href="#pha-ky">Phả ký</a>
+            }
+            @if (!string.IsNullOrEmpty(Model.SafeTocUoc))
+            {
+                <a class="ch-toc-link" href="#toc-uoc">Tộc ước</a>
+            }
+            @if (!string.IsNullOrEmpty(Model.SafeLichSu))
+            {
+                <a class="ch-toc-link" href="#lich-su">Lịch sử dòng họ</a>
+            }
+        </nav>
+
+        @if (!string.IsNullOrEmpty(Model.SafePhaKy))
+        {
+            <section class="ch-section" id="pha-ky" aria-labelledby="pha-ky-title">
+                <header class="ch-section-head">
+                    <span class="ch-section-num">Phần I</span>
+                    <h2 class="ch-section-title" id="pha-ky-title">Phả Ký</h2>
+                    <p class="ch-section-sub">Lời giới thiệu, nguồn gốc và truyền thống dòng họ</p>
+                </header>
+                <div class="ch-paper">
+                    <div class="ch-prose">@Html.Raw(Model.SafePhaKy)</div>
+                </div>
+            </section>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.SafeTocUoc))
+        {
+            <section class="ch-section" id="toc-uoc" aria-labelledby="toc-uoc-title">
+                <header class="ch-section-head">
+                    <span class="ch-section-num">Phần II</span>
+                    <h2 class="ch-section-title" id="toc-uoc-title">Tộc Ước</h2>
+                    <p class="ch-section-sub">Những quy định, nề nếp và lời răn dạy của dòng họ</p>
+                </header>
+                <div class="ch-paper">
+                    <div class="ch-prose">@Html.Raw(Model.SafeTocUoc)</div>
+                </div>
+            </section>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.SafeLichSu))
+        {
+            <section class="ch-section" id="lich-su" aria-labelledby="lich-su-title">
+                <header class="ch-section-head">
+                    <span class="ch-section-num">Phần III</span>
+                    <h2 class="ch-section-title" id="lich-su-title">Lịch Sử Dòng Họ</h2>
+                    <p class="ch-section-sub">Hành trình hình thành và phát triển qua các thế hệ</p>
+                </header>
+                <div class="ch-paper">
+                    <div class="ch-prose">@Html.Raw(Model.SafeLichSu)</div>
+                </div>
+            </section>
+        }
+
+        <footer class="ch-footnote">
+            <p>Hãy gìn giữ và truyền lại cho con cháu đời sau những trang Phả ký &amp; Tộc ước này.</p>
+            @if (!Model.IsAdmin)
+            {
+                <p class="ch-footnote-small">Nội dung do Ban quản trị dòng họ biên soạn và cập nhật.</p>
+            }
+        </footer>
+    }
+    else
+    {
+        <div class="ch-empty">
+            <p class="ch-empty-title">Phả ký &amp; Tộc ước của dòng họ đang được biên soạn.</p>
+            @if (Model.IsAdmin)
+            {
+                <p class="ch-empty-sub">Bạn là Quản trị viên – hãy bấm <strong>“Chỉnh sửa nội dung”</strong> để bắt đầu soạn Phả ký và Tộc ước.</p>
+                <a class="ch-btn ch-btn-primary" asp-page="/ClanHistoryEdit">✎ Soạn nội dung ngay</a>
+            }
+            else
+            {
+                <p class="ch-empty-sub">Kính mời con cháu đón đọc khi nội dung được hoàn tất.</p>
+            }
+        </div>
+    }
+</div>

@@ -1,10 +1,80 @@
-﻿@page
+@page
 @model IndexModel
-@{
-    ViewData["Title"] = "Home page";
+@{ ViewData["Title"] = "Gia phả dòng họ"; var d = Model.Dashboard; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="dashboard home-simple">
+    <header class="home-heading">
+        <div><p class="dash-eyebrow">Cội nguồn · Gắn kết · Tiếp nối</p><h1>@Model.Clan.ClanName</h1></div>
+        <a class="btn btn-outline-secondary" asp-page="/FamilyTree">Xem cây gia phả →</a>
+    </header>
+    <div class="home-columns">
+        <section class="dash-card home-map-card" aria-labelledby="home-map-title">
+            <div class="dash-section-head"><h2 id="home-map-title">Phân bố nhân khẩu tại Việt Nam</h2><span class="dash-ornament" aria-hidden="true">◆</span></div>
+            <p class="dash-caption">Theo huyện/xã và địa bàn định cư đã ghi nhận trong hồ sơ.</p>
+            @if (Model.CanSeeLocations) {
+                <div class="settlement-map-panel" data-markers-url="@Url.Page("/Index", "Markers")" data-api-key="@Model.GoogleMaps.ApiKey" data-map-id="@Model.GoogleMaps.MapId">
+                    @if (Model.GoogleMaps.IsConfigured) {
+                        <div class="home-map-cover"><span aria-hidden="true">◎</span><h3>Bản đồ Việt Nam</h3><p>Xem các điểm định cư và cụm nhân khẩu trên Google Maps.</p><button type="button" class="btn btn-primary map-start">Mở bản đồ</button></div>
+                    } else {
+                        <div class="home-map-cover"><span aria-hidden="true">◎</span><h3>Bản đồ Việt Nam</h3><p>Đang chờ cấu hình Google Maps.</p><p class="dash-caption mb-0">Cần API key và Map ID để hiển thị nền bản đồ. Phân bố theo địa bàn vẫn xem được bên dưới.</p></div>
+                    }
+                    <p class="map-status" role="status"></p>
+                    <div class="settlement-map" hidden aria-label="Bản đồ phân bố nhân khẩu tại Việt Nam"></div>
+                    <p class="dash-caption mt-3">Chấm đỏ là tâm huyện/xã được xác nhận, không phải vị trí nhà riêng. Bấm cụm để xem chi tiết. Chỉ kết nối Google khi mở bản đồ.</p>
+                    <details class="map-member-details"><summary>Thành viên theo vị trí đã xác nhận (@d.Located)</summary><ul class="map-members"></ul></details>
+                </div>
+            } else {
+                <div class="home-map-cover"><span aria-hidden="true">◎</span><h3>Bản đồ Việt Nam</h3><p>Đăng nhập bằng tài khoản thành viên để xem các điểm định cư.</p><a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Login">Đăng nhập</a></div>
+                <p class="dash-caption mt-3">Chế độ công khai chỉ hiển thị số lượng theo địa bàn, không cung cấp tên, địa chỉ riêng hoặc tọa độ nhân khẩu.</p>
+            }
+            <details class="home-area-details" open>
+                <summary>Phân bố theo huyện / xã <span>· @d.Population hồ sơ</span></summary>
+                @if (d.Districts.Count == 0) { <p class="dash-caption mt-3">Chưa có dữ liệu nhân khẩu.</p> }
+                else {
+                    <div class="home-area-table table-responsive"><table class="table mb-0"><caption class="visually-hidden">Số hồ sơ theo huyện hoặc xã và tỉnh/thành; gồm cả người còn sống và đã mất.</caption><thead><tr><th scope="col">Địa bàn</th><th scope="col" class="text-end">Số người</th></tr></thead><tbody>
+                        @foreach (var area in d.Districts) { <tr><td>@area.Label</td><td class="text-end">@area.Count</td></tr> }
+                    </tbody></table></div>
+                }
+            </details>
+            <p class="dash-caption mt-3 mb-0">Thống kê theo hồ sơ, gồm cả người còn sống và đã mất; không tự suy đoán vị trí từ địa chỉ. Nền bản đồ và ranh giới Hoàng Sa–Trường Sa vẫn cần thẩm định trước khi công bố chính thức.</p>
+        </section>
+        <aside class="home-sidebar" aria-label="Thông tin gia phả">
+            <section class="dash-card">
+                <p class="dash-eyebrow">Gìn giữ cội nguồn</p><h2>Về gia phả</h2>
+                <p class="home-copy">@(string.IsNullOrWhiteSpace(Model.Home.Introduction) ? "Nơi lưu giữ thông tin các thế hệ, kết nối con cháu và trao truyền những giá trị của dòng họ." : Model.Home.Introduction)</p>
+                <div class="home-numbers"><div><strong>@d.Population</strong><span>thành viên</span></div><div><strong>@d.Generations</strong><span>thế hệ</span></div></div>
+                <a class="dash-link" asp-page="/ClanHistory">Phả ký và lịch sử dòng họ →</a>
+            </section>
+            <section class="dash-card">
+                <h2>Người sáng lập</h2>
+                @if (!string.IsNullOrWhiteSpace(Model.Home.FounderName)) {
+                    <p class="home-person-name">@Model.Home.FounderName</p>
+                    @if (!string.IsNullOrWhiteSpace(Model.Home.FounderDescription)) { <p class="home-copy">@Model.Home.FounderDescription</p> }
+                } else { <p class="dash-caption mt-3">Thông tin người sáng lập gia phả đang được cập nhật.</p> }
+                @if (!string.IsNullOrWhiteSpace(Model.Clan.AncestorName)) { <div class="home-ancestor"><span>Thủy tổ dòng họ</span><strong>@Model.Clan.AncestorName</strong></div> }
+            </section>
+            <section class="dash-card">
+                <h2>Liên hệ</h2>
+                <dl class="home-contact">
+                    @if (!string.IsNullOrWhiteSpace(Model.Home.ContactName)) { <dt>Đầu mối liên hệ</dt><dd>@Model.Home.ContactName</dd> }
+                    @if (!string.IsNullOrWhiteSpace(Model.Home.ContactPhone)) { <dt>Điện thoại</dt><dd>@Model.Home.ContactPhone</dd> }
+                    @if (!string.IsNullOrWhiteSpace(Model.Home.ContactEmail)) { <dt>Email</dt><dd>@Model.Home.ContactEmail</dd> }
+                    @if (!string.IsNullOrWhiteSpace(Model.Clan.HomeAddress)) { <dt>Từ đường / quê quán</dt><dd>@Model.Clan.HomeAddress</dd> }
+                </dl>
+                @if (string.IsNullOrWhiteSpace(Model.Home.ContactName) && string.IsNullOrWhiteSpace(Model.Home.ContactPhone) && string.IsNullOrWhiteSpace(Model.Home.ContactEmail)) { <p class="dash-caption">Thông tin đầu mối liên hệ đang được cập nhật.</p> }
+                @if (User.IsInRole("Admin")) {
+                    <a class="dash-link" asp-page="/ClanHistoryEdit">Cập nhật thông tin dòng họ →</a>
+                    <br /><a class="dash-link" asp-page="/Admin/GoogleMaps">Cấu hình Google Maps →</a>
+                }
+            </section>
+        </aside>
+    </div>
+    <footer class="dash-footer">Uống nước nhớ nguồn · Gìn giữ hôm nay, trao truyền mai sau</footer>
 </div>
+@section Scripts {
+    @if (Model.CanSeeLocations) {
+        <script src="~/js/map-clustering.js" asp-append-version="true"></script><script src="~/js/dashboard-google-map.js" asp-append-version="true"></script>
+    }
+}

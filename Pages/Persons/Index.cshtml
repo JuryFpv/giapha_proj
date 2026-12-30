@@ -1,0 +1,40 @@
+@page
+@model GiaPhaWeb.Pages.Persons.IndexModel
+@{ ViewData["Title"] = "Thành viên dòng họ"; }
+@section Styles { <link rel="stylesheet" href="~/css/persons.css" asp-append-version="true" /> }
+<div class="persons-page">
+    <header class="persons-heading d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div><p class="text-muted mb-1">Gia phả dòng họ</p><h1>Danh sách thành viên</h1><p class="mb-0">Tra cứu hồ sơ và kết nối các thế hệ.</p></div>
+        @if (Model.IsAdmin) { <a asp-page="Create" class="btn btn-primary">Thêm thành viên</a> }
+    </header>
+    @if (!string.IsNullOrEmpty(Model.StatusMessage)) { <div class="alert alert-success" role="status">@Model.StatusMessage</div> }
+    <form method="get" class="persons-panel row g-3 align-items-end" role="search">
+        <div class="col-md-5"><label asp-for="Search" class="form-label">Tìm theo họ tên</label><input asp-for="Search" class="form-control" placeholder="Nhập họ và tên..." /></div>
+        <div class="col-md-2"><label asp-for="Generation" class="form-label">Đời</label><select asp-for="Generation" class="form-select"><option value="">Tất cả</option>@foreach (var g in Model.Result.Generations) { <option value="@g">Đời @g</option> }</select></div>
+        <div class="col-md-3"><label asp-for="IsAlive" class="form-label">Trạng thái</label><select asp-for="IsAlive" class="form-select"><option value="">Tất cả</option><option value="true">Còn sống</option><option value="false">Đã mất</option></select></div>
+        <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary" type="submit">Tìm</button><a asp-page="Index" class="btn btn-outline-secondary">Xóa lọc</a></div>
+    </form>
+    <p class="mt-3" role="status">Tìm thấy <strong>@Model.Result.TotalCount</strong> thành viên · Trang @Model.PageNumber / @Model.Result.TotalPages</p>
+    <div class="table-responsive persons-panel p-0">
+        <table class="table table-hover align-middle mb-0"><caption class="visually-hidden">Danh sách thành viên dòng họ</caption>
+            <thead><tr><th scope="col">Họ và tên</th><th scope="col">Đời</th><th scope="col">Ngày / năm sinh</th><th scope="col">Trạng thái</th><th scope="col">Liên hệ</th><th scope="col">Thao tác</th></tr></thead>
+            <tbody>
+            @foreach (var p in Model.Result.Items)
+            {
+                <tr><td><a asp-page="Details" asp-route-id="@p.Id" class="fw-bold">@p.FullName</a><div class="text-muted small">@p.Gender</div></td><td>@p.Generation</td>
+                    <td>@(p.BirthDate?.ToString("dd/MM/yyyy") ?? p.BirthYear?.ToString() ?? "Chưa rõ")</td><td>@(p.IsAlive ? "Còn sống" : "Đã mất")</td>
+                    <td>@if (p.SensitiveInfoHidden) { <span class="text-muted">Được bảo vệ</span> } else { <div>@p.Phone</div><div class="small">@p.Address</div> }</td>
+                    <td><div class="d-flex flex-wrap gap-2"><a asp-page="Details" asp-route-id="@p.Id">Hồ sơ</a>@if (Model.IsAdmin) { <a asp-page="Edit" asp-route-id="@p.Id">Sửa</a><a asp-page="Delete" asp-route-id="@p.Id" class="text-danger">Xóa</a> }</div></td></tr>
+            }
+            @if (Model.Result.Items.Count == 0) { <tr><td colspan="6" class="text-center py-4">Không có thành viên phù hợp. Hãy thử thay đổi điều kiện tìm kiếm.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+    <nav class="mt-3" aria-label="Phân trang thành viên"><ul class="pagination flex-wrap">
+        @if (Model.PageNumber > 1) { <li class="page-item"><a class="page-link" asp-route-PageNumber="@(Model.PageNumber - 1)" asp-route-Search="@Model.Search" asp-route-Generation="@Model.Generation" asp-route-IsAlive="@Model.IsAlive">Trước</a></li> }
+        @for (var i = Math.Max(1, Model.PageNumber - 2); i <= Math.Min(Model.Result.TotalPages, Model.PageNumber + 2); i++)
+        { <li class="page-item @(i == Model.PageNumber ? "active" : "")"><a class="page-link" aria-current="@(i == Model.PageNumber ? "page" : null)" asp-route-PageNumber="@i" asp-route-Search="@Model.Search" asp-route-Generation="@Model.Generation" asp-route-IsAlive="@Model.IsAlive">@i</a></li> }
+        @if (Model.PageNumber < Model.Result.TotalPages) { <li class="page-item"><a class="page-link" asp-route-PageNumber="@(Model.PageNumber + 1)" asp-route-Search="@Model.Search" asp-route-Generation="@Model.Generation" asp-route-IsAlive="@Model.IsAlive">Sau</a></li> }
+    </ul></nav>
+    <p class="text-muted small">Khách và tài khoản Guest chỉ xem năm sinh, không xem số điện thoại và địa chỉ của người còn sống.</p>
+</div>

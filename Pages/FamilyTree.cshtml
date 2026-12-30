@@ -1,0 +1,91 @@
+@page
+@model FamilyTreeModel
+@{
+    ViewData["Title"] = "Cây Phả Hệ";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/family-tree.css" asp-append-version="true" />
+}
+
+<div class="ft-page">
+    <header class="ft-header">
+        <div>
+            <h1 class="ft-title">Cây Phả Hệ Dòng Họ</h1>
+            <p class="ft-subtitle">
+                Sơ đồ phả hệ <strong>@Model.Tree.TotalPersons thành viên</strong> qua <strong>@Model.Tree.MaxGeneration đời</strong>.
+                Nhấp vào từng thẻ để xem tiểu sử chi tiết.
+            </p>
+        </div>
+        <div class="ft-role-box">
+            <span class="ft-role-label">Chế độ xem</span>
+            <span class="ft-role-badge @(Model.CanViewSensitiveInfo ? "is-privileged" : "is-guest")">@Model.CurrentUserRoleLabel</span>
+        </div>
+    </header>
+
+    <section class="ft-toolbar" aria-label="Thanh công cụ cây phả hệ">
+        <form id="ft-search-form" class="ft-search" role="search">
+            <label for="ft-search-input" class="visually-hidden">Tìm thành viên theo tên</label>
+            <input id="ft-search-input" class="form-control ft-search-input" type="search" list="ft-person-list"
+                   placeholder="Nhập tên thành viên cần tìm..." autocomplete="off" />
+            <datalist id="ft-person-list"></datalist>
+            <button type="submit" class="btn ft-btn ft-btn-primary">Tìm &amp; focus</button>
+        </form>
+
+        <div class="ft-toolbar-group" role="group" aria-label="Thu phóng">
+            <button type="button" id="ft-zoom-in" class="btn ft-btn" title="Phóng to" aria-label="Phóng to">+</button>
+            <button type="button" id="ft-zoom-out" class="btn ft-btn" title="Thu nhỏ" aria-label="Thu nhỏ">−</button>
+            <button type="button" id="ft-zoom-reset" class="btn ft-btn" title="Căn giữa và vừa khung">Vừa khung</button>
+        </div>
+
+        <div class="ft-toolbar-group" role="group" aria-label="Mở rộng thu gọn">
+            <button type="button" id="ft-expand-all" class="btn ft-btn">Mở rộng tất cả</button>
+            <button type="button" id="ft-collapse-all" class="btn ft-btn">Thu gọn tất cả</button>
+        </div>
+
+        <div class="ft-legend" aria-label="Chú thích">
+            <span class="ft-legend-item"><span class="ft-legend-dot alive"></span> Còn sống</span>
+            <span class="ft-legend-item"><span class="ft-legend-dot deceased"></span> Đã mất</span>
+        </div>
+    </section>
+
+    <div id="ft-search-status" class="ft-search-status" role="status" aria-live="polite"></div>
+
+    <div id="family-tree-board" class="ft-board">
+        <svg id="family-tree-svg" role="img" aria-label="Sơ đồ cây phả hệ dòng họ"></svg>
+        <div id="ft-empty" class="ft-empty d-none">
+            Chưa có dữ liệu thành viên để hiển thị cây phả hệ.
+        </div>
+        <div id="ft-zoom-info" class="ft-zoom-info" aria-hidden="true">100%</div>
+    </div>
+
+    <p class="ft-help">
+        <strong>Hướng dẫn:</strong> Kéo chuột để di chuyển, lăn chuột hoặc dùng nút +/− để thu phóng.
+        Nhấn nút <strong>+</strong> / <strong>−</strong> trên thẻ để thu gọn hoặc mở rộng nhánh.
+        Nhấp vào thẻ để xem tiểu sử chi tiết; nhấp vào ảnh đại diện để xem ảnh lớn (hoặc ảnh mặc định nếu chưa có ảnh).
+    </p>
+</div>
+
+<!-- Modal tiểu sử thành viên -->
+<div class="modal fade" id="personDetailModal" tabindex="-1" aria-labelledby="personDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content ft-modal-content">
+            <div class="modal-header ft-modal-header">
+                <h2 class="modal-title fs-5" id="personDetailModalLabel">Tiểu sử thành viên</h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body" id="personDetailBody"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/d3/d3.v7.min.js"></script>
+    <script type="application/json" id="family-tree-data">@Html.Raw(Model.TreeJson)</script>
+    <script>
+        window.familyTreeConfig = {
+            detailsUrl: '@Url.Page("/FamilyTree", "Details")'
+        };
+    </script>
+    <script src="~/js/family-tree.js" asp-append-version="true"></script>
+}
